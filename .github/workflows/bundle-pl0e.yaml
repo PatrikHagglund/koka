@@ -50,13 +50,18 @@ jobs:
       - name: Mark workspace as safe for git
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
+      # hashFiles() fails in the post-job cache step inside a container, so compute the key here
+      - name: Compute stack cache key
+        id: stack-key
+        run: echo "key=stack-rocky8-$(cat package.yaml stack.yaml stack.yaml.lock 2>/dev/null | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
       - name: Cache stack
         uses: actions/cache@v4
         with:
           path: |
             /root/.stack
             .stack-work
-          key: stack-rocky8-${{ hashFiles('package.yaml', 'stack.yaml', 'stack.yaml.lock') }}
+          key: ${{ steps.stack-key.outputs.key }}
           restore-keys: stack-rocky8-
 
       - name: Build compiler
