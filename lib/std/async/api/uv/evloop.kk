@@ -15,6 +15,10 @@ extern import
 extern import
   c[host=libc,os=windows] { syslib="user32;iphlpapi;userenv;ws2_32;dbghelp;ole32;uuid;synchronization" }
 
+// libuv uses dlsym, which glibc before 2.34 provides in a separate libdl
+extern import
+  c[host=libc,os=linux] { syslib="dl" }
+
 extern import
   c { header-file="evloop.h"; file="evloop.c" }
 
